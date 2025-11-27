@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 河內自由行規劃</title>
+    <!-- 載入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 使用 Inter 字體以獲得更好的現代感 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', 'Microsoft JhengHei', 'sans-serif';
+            background-color: #f7f9fc;
+            color: #1f2937;
+        }
+        /* 隱藏預設的 checkbox */
+        input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #9ca3af;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+        input[type="checkbox"]:checked {
+            background-color: #10b981; /* Emerald 500 */
+            border-color: #10b981;
+        }
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            display: block;
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .active-tab {
+            border-color: #3b82f6; /* Blue 500 */
+            color: #3b82f6;
+            background-color: #eff6ff; /* Blue 50 */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden">
+        
+        <!-- 標題 -->
+        <header class="p-6 bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg">
+            <h1 class="text-3xl font-bold mb-1">2025 越南河內自由行</h1>
+            <p class="text-indigo-200">六天五夜行程、預算與清單一站式管理</p>
+        </header>
+
+        <!-- 導航列 (Tab 切換) -->
+        <nav class="flex justify-around border-b border-gray-200 bg-gray-50">
+            <button id="tab-itinerary" class="tab-button w-full py-3 text-sm font-semibold transition duration-200 hover:bg-gray-100 active-tab" onclick="switchTab('itinerary')">
+                🗓️ 行程計畫
+            </button>
+            <button id="tab-budget" class="tab-button w-full py-3 text-sm font-semibold transition duration-200 hover:bg-gray-100" onclick="switchTab('budget')">
+                💰 預算分攤
+            </button>
+            <button id="tab-checklist" class="tab-button w-full py-3 text-sm font-semibold transition duration-200 hover:bg-gray-100" onclick="switchTab('checklist')">
+                🎒 行李清單
+            </button>
+        </nav>
+
+        <!-- 內容區塊 -->
+        <main class="p-6">
+            
+            <!-- 行程計畫 (Itinerary) -->
+            <section id="itinerary" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">六天五夜每日行程</h2>
+                
+                <div id="itinerary-list" class="space-y-4">
+                    <!-- 行程項目將由 JavaScript 渲染 -->
+                </div>
+                <div class="mt-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
+                    <p class="text-sm text-yellow-800 font-medium">備註：請注意 12/23 下龍灣行程結束後，住宿地點回到河內市區。</p>
+                </div>
+            </section>
+
+            <!-- 預算分攤 (Budget) -->
+            <section id="budget" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">共同費用結算 (兩人均分)</h2>
+
+                <!-- 費用輸入區塊 -->
+                <div id="expense-inputs" class="space-y-4 p-4 border rounded-lg bg-gray-50 mb-6">
+                    <!-- 費用項目將由 JavaScript 渲染 -->
+                </div>
+
+                <!-- 結算結果區塊 -->
+                <div class="p-6 bg-blue-100 rounded-xl shadow-md">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4">結算總覽</h3>
+                    <div class="grid grid-cols-2 gap-4 text-lg">
+                        <div class="font-medium text-gray-700">總支出金額：</div>
+                        <div id="total-paid" class="font-bold text-right text-blue-900">NT$ 0</div>
+
+                        <div class="font-medium text-gray-700">每人應付金額：</div>
+                        <div id="cost-per-person" class="font-bold text-right text-blue-900">NT$ 0</div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-blue-300">
+                        <h4 class="text-xl font-bold text-blue-800 mb-2">最終結算</h4>
+                        <p id="settlement-message" class="text-2xl font-extrabold text-center text-red-600">
+                            <!-- 結算結果將由 JavaScript 渲染 -->
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 行李清單 (Checklist) -->
+            <section id="checklist" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">行前準備 - 行李清單</h2>
+                <div class="flex justify-between items-center mb-4">
+                    <p class="text-gray-600"><span id="checked-count">0</span> / <span id="total-count">0</span> 項已完成</p>
+                    <button id="reset-checklist" class="px-4 py-2 bg-red-500 text-white text-sm font-semibold rounded-lg shadow-md hover:bg-red-600 transition duration-200">
+                        重置清單
+                    </button>
+                </div>
+
+                <div id="checklist-container" class="space-y-3">
+                    <!-- 清單項目將由 JavaScript 渲染 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // --- 1. 數據定義 (Data Definitions) ---
+
+        // 費用項目: name (名稱), paidBy (預設支付人), amount (金額 NT$)
+        const EXPENSES_DATA = [
+            { name: "機票 (華航/星宇)", paidBy: "弘旻", amount: 52752 },
+            { name: "民宿住宿費 (5晚)", paidBy: "弘旻", amount: 17623 },
+            { name: "下龍灣遊輪 (含接送)", paidBy: "弘旻", amount: 36162 },
+            { name: "陸龍灣一日遊", paidBy: "弘旻", amount: 9014 },
+            { name: "12/21 一日包車", paidBy: "舒婷", amount: 2628 },
+            { name: "機場接送 (來回)", paidBy: "舒婷", amount: 958 }, // 569 + 389
+            { name: "越南簽證", paidBy: "舒婷", amount: 13800 },
+        ];
+
+        // 行程數據: date (日期), day (星期/備註), activities (活動內容), stay (住宿)
+        const ITINERARY_DATA = [
+            { date: "12/20", day: "六 (抵達日)", activities: ["華航 1791 (08:15)", "抵達河內 (10:15)", "Pho Gia Nguyệt / Pho 10 Ly Quoc Su (河粉)", "Banh Mi 25 / Serem Cafe", "三十六古街 / 大家街 (晚餐)"], stay: "河內市區" },
+            { date: "12/21", day: "日 (包車)", activities: ["一日包車接送 (07:45)", "吉村 Quang phu cau", "南小威尼斯 Mega Grand World", "Qum An Ngon (晚餐)"], stay: "河內市區" },
+            { date: "12/22", day: "一", activities: ["前往下龍灣 (08:30)", "抵達碼頭 (11:00)", "登船 (Sea Stars)", "英雄島 / 遊輪活動 (烹飪演示)"], stay: "下龍灣 Sea Stars 遊輪" },
+            { date: "12/23", day: "二", activities: ["遊輪活動 (擇一)", "返回河內市區 (15:00)", "河內大教堂", "法國麵包 Dành mi Mama", "Pizza 4P's Rao Khanh"], stay: "河內市區" },
+            { date: "12/24", day: "三 (陸龍灣)", activities: ["陸龍灣一日遊 (07:00 接送)", "古都 / 單車證村體驗", "Hemng's Restaurant (中/晚餐)"], stay: "河內市區" },
+            { date: "12/25", day: "四 (返程日)", activities: ["Cale 河 / Cuông / UNIQLO", "歐巴馬豬肉 Hún chả Hương Liên (午餐)", "Trang Vien Ice Cream / Mam Mamu (點心/手禮)", "回程 IX718 (18:25)"], stay: "返抵台灣" },
+        ];
+
+        // 行李清單數據 (分為四大類)
+        const CHECKLIST_DATA = {
+            "必備文件/現金": [
+                "護照", "港幣 (現金)", "信用卡 / 金融卡", "電子簽證 (列印/電子檔)", "皮包 (放台幣)", 
+                "購物袋*2", "後背包", "旅行箱", "常備藥"
+            ],
+            "電子產品/雜項": [
+                "手機", "眼鏡盒", "行動電源", "耳機", "手機充電器", "折疊傘", "自拍棒"
+            ],
+            "衣物": [
+                "衣服 (2*)", "內衣褲 (2*)", "外套 (1*)", "睡衣 (1*)", "襪子 (2*)", "髮箍"
+            ],
+            "盥洗/保養品": [
+                "沐浴巾", "牙刷 / 牙膏", "圓梳子 / 鏡子", "衛生紙包*5", "隱形眼鏡*3", "洗臉粉*6", 
+                "化妝水", "保濕凝凍", "精華液", "缷妝液", "護髮乳", "刮鬍刀"
+            ]
+        };
+
+        let checklistState = {}; // 用於儲存清單的勾選狀態 (Key: Item Name, Value: Boolean)
+
+        // --- 2. 核心功能 (Core Functions) ---
+
+        /**
+         * 數字格式化 (NT$ 千位分隔符)
+         * @param {number} num 
+         * @returns {string} 
+         */
+        const formatCurrency = (num) => {
+            return `NT$ ${Math.round(num).toLocaleString('en-US')}`;
+        };
+
+        // --- 3. 行程 Tab 渲染 (Itinerary Tab) ---
+
+        /**
+         * 渲染行程列表
+         */
+        const renderItinerary = () => {
+            const container = document.getElementById('itinerary-list');
+            container.innerHTML = ITINERARY_DATA.map(item => `
+                <div class="itinerary-card p-4 border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200 bg-white">
+                    <div class="flex justify-between items-center mb-2 border-b pb-2">
+                        <h3 class="text-xl font-bold text-indigo-600">${item.date} (${item.day.split(' ')[0]})</h3>
+                        <span class="text-sm text-gray-500 font-semibold">${item.stay}</span>
+                    </div>
+                    <ul class="list-disc pl-5 space-y-1 text-gray-700">
+                        ${item.activities.map(act => `<li class="text-sm">${act}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        };
+
+        // --- 4. 預算 Tab 渲染與計算 (Budget Tab) ---
+
+        /**
+         * 渲染預算輸入項目
+         */
+        const renderBudgetInputs = () => {
+            const container = document.getElementById('expense-inputs');
+            container.innerHTML = EXPENSES_DATA.map((item, index) => `
+                <div class="expense-item flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-white border rounded-lg shadow-sm">
+                    <span class="text-base font-medium text-gray-700 w-full sm:w-1/3 mb-1 sm:mb-0">${item.name}</span>
+                    <div class="flex items-center space-x-4 w-full sm:w-2/3 justify-end">
+                        <div class="flex items-center">
+                            <label class="text-sm text-gray-500 mr-2 min-w-[50px]">金額:</label>
+                            <input type="number" id="amount-${index}" value="${item.amount}" class="w-[100px] px-2 py-1 border rounded-md text-sm text-right focus:ring-blue-500 focus:border-blue-500" data-index="${index}" oninput="calculateBudget()" min="0">
+                        </div>
+                        <div class="flex items-center">
+                            <label class="text-sm text-gray-500 mr-2 min-w-[50px]">支付人:</label>
+                            <select id="paidBy-${index}" class="px-2 py-1 border rounded-md text-sm focus:ring-blue-500 focus:border-blue-500" data-index="${index}" onchange="calculateBudget()">
+                                <option value="弘旻" ${item.paidBy === '弘旻' ? 'selected' : ''}>弘旻</option>
+                                <option value="舒婷" ${item.paidBy === '舒婷' ? 'selected' : ''}>舒婷</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 初始化計算
+            calculateBudget();
+        };
+
+        /**
+         * 計算並顯示預算結算結果
+         */
+        const calculateBudget = () => {
+            const expenses = [];
+            const inputContainer = document.getElementById('expense-inputs');
+
+            // 1. 抓取最新的費用數據
+            EXPENSES_DATA.forEach((originalItem, index) => {
+                const amountInput = document.getElementById(`amount-${index}`);
+                const paidBySelect = document.getElementById(`paidBy-${index}`);
+                
+                const amount = parseFloat(amountInput.value) || 0;
+                const paidBy = paidBySelect.value;
+                
+                expenses.push({ amount, paidBy });
+            });
+
+            // 2. 進行計算
+            let totalCost = 0;
+            let paidByHongMin = 0;
+            let paidByShuTing = 0;
+
+            expenses.forEach(item => {
+                totalCost += item.amount;
+                if (item.paidBy === '弘旻') {
+                    paidByHongMin += item.amount;
+                } else if (item.paidBy === '舒婷') {
+                    paidByShuTing += item.amount;
+                }
+            });
+
+            const costPerPerson = totalCost / 2;
+            const diffHongMin = paidByHongMin - costPerPerson;
+            const diffShuTing = paidByShuTing - costPerPerson;
+
+            // 3. 更新 UI 顯示
+            document.getElementById('total-paid').textContent = formatCurrency(totalCost);
+            document.getElementById('cost-per-person').textContent = formatCurrency(costPerPerson);
+
+            const settlementMessage = document.getElementById('settlement-message');
+            settlementMessage.classList.remove('text-green-600', 'text-red-600', 'text-gray-600');
+
+            if (totalCost === 0) {
+                settlementMessage.textContent = '請輸入費用以進行結算。';
+                settlementMessage.classList.add('text-gray-600');
+            } else if (Math.abs(diffHongMin) < 0.01) { // 幾乎相等
+                settlementMessage.textContent = '🎉 費用已結清！';
+                settlementMessage.classList.add('text-green-600');
+            } else if (diffHongMin > 0) {
+                // 弘旻多付了 (舒婷欠弘旻)
+                settlementMessage.textContent = `舒婷應付弘旻 ${formatCurrency(diffHongMin)}。`;
+                settlementMessage.classList.add('text-red-600');
+            } else {
+                // 舒婷多付了 (弘旻欠舒婷)
+                settlementMessage.textContent = `弘旻應付舒婷 ${formatCurrency(diffShuTing * -1)}。`;
+                settlementMessage.classList.add('text-red-600');
+            }
+        };
+
+        // --- 5. 清單 Tab 渲染與互動 (Checklist Tab) ---
+
+        /**
+         * 初始化清單狀態 (從 localStorage 或使用預設)
+         */
+        const initializeChecklist = () => {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('hanoiChecklistState'));
+                if (savedState) {
+                    checklistState = savedState;
+                } else {
+                    // 建立預設狀態 (全部未勾選)
+                    Object.values(CHECKLIST_DATA).flat().forEach(item => {
+                        checklistState[item] = false;
+                    });
+                }
+            } catch (error) {
+                console.error("Error loading checklist from localStorage:", error);
+                // 錯誤時建立預設狀態
+                Object.values(CHECKLIST_DATA).flat().forEach(item => {
+                    checklistState[item] = false;
+                });
+            }
+        };
+
+        /**
+         * 渲染清單項目
+         */
+        const renderChecklist = () => {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = Object.entries(CHECKLIST_DATA).map(([category, items]) => `
+                <div class="checklist-category mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3 p-2 bg-gray-100 rounded-md border-l-4 border-emerald-500">${category}</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 px-2">
+                        ${items.map(item => `
+                            <label class="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer hover:text-emerald-600 transition duration-150">
+                                <input type="checkbox" data-item="${item}" ${checklistState[item] ? 'checked' : ''} onchange="toggleChecklistItem(event)">
+                                <span class="${checklistState[item] ? 'line-through text-gray-500' : ''}">${item}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            updateChecklistCount();
+        };
+
+        /**
+         * 處理清單勾選狀態變更
+         * @param {Event} event 
+         */
+        const toggleChecklistItem = (event) => {
+            const item = event.target.dataset.item;
+            const isChecked = event.target.checked;
+            checklistState[item] = isChecked;
+            saveChecklistState();
+            renderChecklist(); // 重新渲染以更新文字刪除線
+        };
+
+        /**
+         * 儲存清單狀態到 localStorage
+         */
+        const saveChecklistState = () => {
+            try {
+                localStorage.setItem('hanoiChecklistState', JSON.stringify(checklistState));
+            } catch (error) {
+                console.error("Error saving checklist to localStorage:", error);
+            }
+        };
+
+        /**
+         * 更新清單計數器
+         */
+        const updateChecklistCount = () => {
+            const allItems = Object.values(CHECKLIST_DATA).flat();
+            const total = allItems.length;
+            const checked = allItems.filter(item => checklistState[item]).length;
+
+            document.getElementById('checked-count').textContent = checked;
+            document.getElementById('total-count').textContent = total;
+        };
+
+        /**
+         * 重置清單狀態
+         */
+        const resetChecklist = () => {
+            if (window.confirm("確定要重置所有清單項目嗎？")) {
+                localStorage.removeItem('hanoiChecklistState');
+                initializeChecklist();
+                renderChecklist();
+            }
+        };
+
+
+        // --- 6. 導航與初始化 (Navigation & Initialization) ---
+
+        /**
+         * 切換 Tab 內容
+         * @param {string} tabId - 要顯示的 Tab ID ('itinerary', 'budget', 'checklist')
+         */
+        const switchTab = (tabId) => {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active-tab');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active-tab');
+
+            // 確保每次切換都重新計算或渲染相關內容
+            if (tabId === 'budget') {
+                calculateBudget();
+            } else if (tabId === 'checklist') {
+                renderChecklist();
+            }
+        };
+
+        /**
+         * 頁面初始化
+         */
+        window.onload = () => {
+            // 渲染所有內容
+            renderItinerary();
+            renderBudgetInputs();
+            initializeChecklist();
+            renderChecklist(); // 初始時渲染第一個 tab (itinerary)
+            
+            // 設置重置按鈕事件
+            document.getElementById('reset-checklist').addEventListener('click', resetChecklist);
+            
+            // 預設顯示行程 Tab
+            switchTab('itinerary');
+        };
+
+    </script>
+</body>
+</html>
+
